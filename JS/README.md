@@ -10,7 +10,7 @@ browser and allow camera access. The mirrored preview uses the same webcam
 stream as the tracker. The camera requests widescreen video. The preview fills
 the panel by cropping the edges when the aspect ratios differ. Colored lines
 connect the 21 landmarks of each hand.
-Choose **Continue** to open the game entry page, which is currently blank.
+Choose **Continue** to open the game page and start a round.
 Leaving the setup page releases the webcam. Use the browser's Back button
 to return to setup.
 
@@ -35,3 +35,13 @@ The worker loads the local hand model and npm-provided WASM runtime. The dev
 and build scripts prepare the runtime automatically. Tracking requires camera
 access on localhost or HTTPS and browser support for video frame callbacks,
 transferable image bitmaps, and worker-side WebGL with OffscreenCanvas.
+
+## SN-13 spawn mechanic
+
+The game page starts a round when it loads. `ShapeSpawner` in
+`src/gameplay/shapes.js` launches a shape from one of five points along the
+bottom, moves it in an arc, and removes it once it falls off the screen.
+Read `spawner.shapes` for the shapes in play. Call `startRound()` and
+`endRound()` to control launching. No ending is wired up yet, so a round runs
+until the player leaves the page. Speeds, spawn points and timing are in
+`src/config.js`.
