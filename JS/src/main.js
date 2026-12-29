@@ -5,14 +5,22 @@
  */
 import p5 from "p5";
 import { drawShape, ShapeSpawner } from "./gameplay/shapes.js";
+import { CameraPreview } from "./tracking/cameraPreview.js";
+import { HandTracker } from "./tracking/handTracker.js";
 
 const spawner = new ShapeSpawner();
+const tracker = new HandTracker();
+const preview = new CameraPreview(tracker);
+document.body.append(preview.element);
 
 new p5((p) => {
   p.setup = () => {
     p.createCanvas(p.windowWidth, p.windowHeight, p.WEBGL);
     p.ortho(); // Perspective would stretch shapes near the screen edges.
     spawner.startRound();
+    tracker.start().catch((error) => {
+      if (error.name !== "AbortError") console.error(error);
+    });
   };
 
   p.draw = () => {
@@ -23,10 +31,17 @@ new p5((p) => {
     p.ambientLight(130);
     p.directionalLight(200, 200, 200, 0.4, 0.6, -1);
     for (const shape of spawner.shapes) drawShape(p, shape);
+    preview.draw();
   };
 
   p.windowResized = () => {
     p.resizeCanvas(p.windowWidth, p.windowHeight);
     p.ortho();
   };
+});
+
+// Release the webcam when leaving, and start fresh if the browser restores us.
+window.addEventListener("pagehide", () => tracker.stop());
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) window.location.reload();
 });
