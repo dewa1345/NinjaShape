@@ -1,3 +1,37 @@
 # NinjaShape
 
 Each file in `src/` has a comment at the top naming the SN ticket it belongs to.
+
+## SN-10 webcam hand tracking
+
+From `JS/`, run `npm ci` and `npm run dev`. Open
+`/dev/hand-tracking.html` on the printed localhost URL in a recent desktop
+browser and allow camera access. The mirrored preview uses the same webcam
+stream as the tracker. The camera requests widescreen video. The preview fills
+the panel by cropping the edges when the aspect ratios differ. Colored lines
+connect the 21 landmarks of each hand.
+Choose **Continue** to open the game entry page, which is currently blank.
+Leaving the setup page releases the webcam. Use the browser's Back button
+to return to setup.
+
+Import `HandTracker` and `toScreen` from `src/tracking/handTracker.js`.
+Create a tracker, await `tracker.start()`, and read `tracker.hands` in the draw
+loop. Each completed inference replaces the array, including with an empty array
+when both hands leave. Each hand exposes a numeric slot `id`, the model's
+`handedness` label, all 21 camera-space `landmarks`, and a palm `position`
+averaged from the wrist and four finger bases (indices 0, 5, 9, 13, 17).
+`tracker.connections` lists the landmark pairs to draw for each hand.
+Slots use handedness and wrist proximity across adjacent results.
+They are estimates and can switch under occlusion. `tracker.timestamp` is the
+camera frame callback time in milliseconds on the performance clock.
+
+`toScreen(point, width, height)` maps normalized x/y to mirrored canvas pixels
+from the top left. In p5 WEBGL subtract half the canvas width and height.
+Landmark z remains in MediaPipe's relative depth units. Call `tracker.stop()`
+when leaving the scene. Startup failures reject the start promise. Pass an error
+callback to `start` to handle runtime failures such as camera disconnection.
+
+The worker loads the local hand model and npm-provided WASM runtime. The dev
+and build scripts prepare the runtime automatically. Tracking requires camera
+access on localhost or HTTPS and browser support for video frame callbacks,
+transferable image bitmaps, and worker-side WebGL with OffscreenCanvas.

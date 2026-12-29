@@ -1,0 +1,322 @@
+@import "@fontsource/barlow-condensed/latin-900.css";
+@import "@fontsource/space-grotesk/latin-500.css";
+@import "@fontsource/space-grotesk/latin-700.css";
+
+:root {
+  --mint: #55ffe1;
+  --border: 1px solid #88d6ef4d;
+  --panel: linear-gradient(135deg, #0e2442f5, #061429fa);
+  --display: "Barlow Condensed", Impact, sans-serif;
+  color-scheme: dark;
+  color: #f6faff;
+  font:
+    500 clamp(16px, 1.25vw, 21px) / 1.45 "Space Grotesk",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: #04142b url("./night-valley.png") center / 100% 100% no-repeat;
+}
+
+header,
+.brand,
+button,
+#continue,
+li {
+  display: flex;
+  align-items: center;
+}
+
+header {
+  padding: clamp(18px, 3.5vh, 40px) 3.6vw 0;
+  justify-content: space-between;
+}
+
+.brand {
+  font: 900 clamp(28px, 2.4vw, 42px) / 1 var(--display);
+  text-transform: uppercase;
+  gap: 0.28em;
+}
+
+.brand span,
+h1 {
+  transform: skew(-6deg);
+}
+
+.brand b,
+h1 span {
+  font-weight: inherit;
+  color: var(--mint);
+}
+
+.brand svg {
+  width: 1.15em;
+  fill: var(--mint);
+  transform: rotate(-18deg);
+}
+
+button,
+#continue {
+  text-decoration: none;
+  justify-content: center;
+  gap: 0.65em;
+  width: 100%;
+  padding: 0.85em;
+  border: 0;
+  border-radius: 10px;
+  background: var(--mint);
+  color: #041c27;
+  box-shadow:
+    0 4px #09858b,
+    0 6px 28px #13f2d825;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 150ms,
+    filter 150ms;
+}
+
+button:hover,
+#continue:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.13);
+}
+
+button:active,
+#continue:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+#continue:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+
+#help {
+  border: 2px solid #98bbd67a;
+  background: #081a33e6;
+  color: white;
+  box-shadow: none;
+  width: clamp(42px, 5.5vh, 56px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+main {
+  margin: clamp(26px, 5vh, 72px) auto 0;
+  width: min(76%, 132vh, 1260px);
+  padding-bottom: 7vh;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  text-transform: uppercase;
+  font-weight: 900;
+  line-height: 1;
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(48px, min(5.6vw, 9.5vh), 100px);
+  text-align: center;
+  text-shadow:
+    0.025em 0.04em #344a70,
+    0.055em 0.085em #040d22;
+}
+
+h1 span {
+  position: relative;
+  text-shadow:
+    0.025em 0.04em #087a91,
+    0.055em 0.085em #040d22;
+}
+
+h1 span::after {
+  content: "";
+  position: absolute;
+  inset: auto -5% -0.05em -4%;
+  height: 0.095em;
+  background: var(--mint);
+  clip-path: polygon(0 92%, 75% 0, 100% 10%, 44% 61%, 54% 64%, 0 100%);
+}
+
+.intro {
+  color: #cfdef0;
+  text-align: center;
+  margin: 1.25em 0 clamp(24px, 4.5vh, 56px);
+  font-size: 1.1rem;
+}
+
+.setup {
+  display: grid;
+  grid-template-columns: 1.46fr 1fr;
+  gap: clamp(18px, 2vw, 36px);
+}
+
+figure,
+section,
+dialog {
+  border: var(--border);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 16px 40px #010a1f59;
+  min-width: 0;
+}
+
+figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(10px, 1vw, 18px);
+}
+
+#stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #43769380;
+  border-radius: 12px;
+  width: 100%;
+  flex: 1 0 auto;
+  aspect-ratio: 16 / 9;
+  background:
+    linear-gradient(#548db61c 1px, transparent 1px) center / 36px 36px,
+    linear-gradient(90deg, #548db61c 1px, transparent 1px) center / 36px 36px,
+    radial-gradient(ellipse, #0b3547, #061428 80%);
+}
+
+#stage video,
+#stage canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  display: block;
+}
+
+#stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  pointer-events: none;
+}
+
+.corners {
+  position: absolute;
+  inset: 6% 4%;
+  border: 3px solid var(--mint);
+  border-radius: 10px;
+  mask:
+    linear-gradient(
+      to right,
+      black 28px,
+      transparent 28px calc(100% - 28px),
+      black 0
+    ),
+    linear-gradient(black 28px, transparent 28px calc(100% - 28px), black 0);
+  mask-composite: intersect;
+}
+
+figcaption {
+  text-align: center;
+  color: #d2e7f6;
+  font-size: 0.92rem;
+  padding: 1em 0 0.25em;
+}
+
+section,
+dialog {
+  padding: clamp(22px, 2.45vw, 44px);
+}
+
+section,
+ul {
+  display: flex;
+  flex-direction: column;
+}
+
+h2 {
+  font-size: clamp(32px, 2.65vw, 46px);
+}
+
+ul {
+  list-style: none;
+  margin: 1em 0 1.4em;
+  padding: 0;
+  flex: 1;
+  justify-content: space-evenly;
+  gap: 0.75em;
+}
+
+li {
+  gap: 0.85em;
+  font-size: 0.96rem;
+  color: #e3edfc;
+}
+
+li svg,
+#continue svg {
+  width: 1.3em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+li svg {
+  color: var(--mint);
+  width: 1.45em;
+}
+
+dialog {
+  color: inherit;
+  width: min(92%, 460px);
+  text-align: center;
+}
+
+#help-title {
+  margin-bottom: 0.75em;
+  text-wrap: balance;
+}
+
+dialog::backdrop {
+  background: #010817c9;
+}
+
+@media (max-width: 1100px), (max-height: 660px) {
+  main {
+    width: 90%;
+    margin-top: 22px;
+  }
+}
+
+@media (max-width: 800px) {
+  body {
+    background-size: cover;
+  }
+  main {
+    max-width: 590px;
+  }
+  h1 {
+    font-size: 10vw;
+  }
+  .intro {
+    font-size: 1rem;
+  }
+  .setup {
+    grid-template-columns: 1fr;
+  }
+}

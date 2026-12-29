@@ -4,12 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --open /dev/hand-tracking.html",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
     "test": "vitest run --passWithNoTests",
-    "build": "vite build"
+    "build": "vite build",
+    "predev": "node scripts/prepare-tracking-assets.mjs",
+    "prebuild": "node scripts/prepare-tracking-assets.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -18,5 +20,11 @@
     "prettier": "^3.10.3",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/space-grotesk": "^6.0.1",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "p5": "^2.4.0"
   }
 }
