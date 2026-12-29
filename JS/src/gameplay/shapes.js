@@ -15,10 +15,10 @@ import {
 
 // Red and pentagons are reserved for the bomb (SN-14).
 export const SHAPE_KINDS = [
-  { name: "cube", color: "#25c8ff" },
-  { name: "sphere", color: "#ffd23f" },
-  { name: "pyramid", color: "#5dee7a" },
-  { name: "cylinder", color: "#b57bff" },
+  { name: "cube", color: "#62b6ff" },
+  { name: "sphere", color: "#ffe08a" },
+  { name: "pyramid", color: "#6dffdc" },
+  { name: "cylinder", color: "#cf9cff" },
 ];
 
 /**
