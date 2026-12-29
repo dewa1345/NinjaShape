@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Camera setup · ShapeNinja</title>
+    <link rel="stylesheet" href="./hand-tracking.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <path
+            fill-rule="evenodd"
+            d="M13 13 20 0l6 13 14 7-14 6-6 14-7-14L0 20Zm7 2-5 5 5 5 5-5Z"
+          />
+        </svg>
+        <span>Shape<b>Ninja</b></span>
+      </div>
+      <button id="help" aria-label="Gameplay tutorial" aria-haspopup="dialog">
+        ?
+      </button>
+    </header>
+    <main>
+      <h1>Set up your <span>camera</span></h1>
+      <p class="intro">Make sure you have enough space to move both hands.</p>
+      <div class="setup">
+        <figure>
+          <div id="stage">
+            <div class="corners" aria-hidden="true"></div>
+          </div>
+          <figcaption>Move your hands to see the lines follow.</figcaption>
+        </figure>
+        <section aria-labelledby="instructions">
+          <h2 id="instructions">Before you start</h2>
+          <ul>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="2" y="5" width="13" height="14" rx="3" />
+                <path d="m15 10 7-4v12l-7-4" />
+              </svg>
+              Allow camera access
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+              </svg>
+              Use a well-lit room
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M7 13V5a1.65 1.65 0 0 1 3.3 0v6-8a1.65 1.65 0 0 1 3.3 0v8-6a1.65 1.65 0 0 1 3.3 0v7-4a1.65 1.65 0 0 1 3.3 0v7a7 7 0 0 1-7 7c-3.4 0-5-1.5-6.6-3.6l-4-6c-1.2-2 1.1-3.6 2.6-2Z"
+                />
+              </svg>
+              Keep both hands in view
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 5v14M22 5v14M5 12h14m-4-4 4 4-4 4M9 8l-4 4 4 4" />
+              </svg>
+              Be at a comfortable distance
+            </li>
+          </ul>
+          <a id="continue" href="../">
+            Continue
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12h17m-7-7 7 7-7 7" />
+            </svg>
+          </a>
+        </section>
+      </div>
+    </main>
+    <dialog aria-labelledby="help-title">
+      <h2 id="help-title">Gameplay tutorial coming soon.</h2>
+      <form method="dialog"><button>Got it</button></form>
+    </dialog>
+    <script type="module" src="./hand-tracking.js"></script>
+  </body>
+</html>
