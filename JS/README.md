@@ -45,3 +45,10 @@ Read `spawner.shapes` for the shapes in play. Call `startRound()` and
 `endRound()` to control launching. No ending is wired up yet, so a round runs
 until the player leaves the page. Speeds, spawn points and timing are in
 `src/config.js`.
+
+## SN-19 live camera preview
+
+The game page starts its own `HandTracker` and shows a small mirrored webcam
+window on the right, below the row reserved for HP, score and power-ups.
+`CameraPreview` in `src/tracking/cameraPreview.js` draws the tracked hands over
+the video. The window appears once the camera is on and hides if it stops.
