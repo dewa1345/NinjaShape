@@ -52,3 +52,18 @@ The game page starts its own `HandTracker` and shows a small mirrored webcam
 window on the right, below the row reserved for HP, score and power-ups.
 `CameraPreview` in `src/tracking/cameraPreview.js` draws the tracked hands over
 the video. The window appears once the camera is on and hides if it stops.
+
+## SN-11 swipe to slice
+
+The hand cuts like a knife. `SwipeDetector` in `src/slicing/swipeDetector.js`
+treats the line from the palm to the middle fingertip as a blade and returns the
+shapes that a fast enough swipe passes through, in any direction. Keeping the
+fingers together works best but is not required. The game then calls
+`spawner.slice(shape)`, which swaps the shape for two halves in
+`spawner.pieces`. Shapes always split down the middle for now; cutting along the
+swipe direction is SN-12.
+
+Press **T** in the game for testing mode. It shows the number of slices since it
+was turned on and their delay, measured from the moment the hand crossed the
+shape to the drawn cut. It does not include the webcam's own lag. Swipe speed
+and reach are in `src/config.js`.

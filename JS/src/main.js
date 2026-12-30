@@ -4,14 +4,18 @@
  * No SN ticket assigned.
  */
 import p5 from "p5";
+import { TestingMode } from "./debug/testingMode.js";
 import { drawShape, ShapeSpawner } from "./gameplay/shapes.js";
+import { SwipeDetector } from "./slicing/swipeDetector.js";
 import { CameraPreview } from "./tracking/cameraPreview.js";
 import { HandTracker } from "./tracking/handTracker.js";
 
 const spawner = new ShapeSpawner();
 const tracker = new HandTracker();
 const preview = new CameraPreview(tracker);
-document.body.append(preview.element);
+const swipeDetector = new SwipeDetector();
+const testingMode = new TestingMode();
+document.body.append(preview.element, testingMode.element);
 
 new p5((p) => {
   p.setup = () => {
@@ -27,11 +31,23 @@ new p5((p) => {
     // Cap the step so shapes do not jump after the tab was in the background.
     spawner.update(Math.min(p.deltaTime / 1000, 0.1));
 
+    const sliced = swipeDetector.update(
+      tracker.hands,
+      tracker.timestamp,
+      spawner.shapes,
+      p.width / p.height,
+    );
+    for (const { shape } of sliced) spawner.slice(shape);
+
     p.clear();
     p.ambientLight(130);
     p.directionalLight(200, 200, 200, 0.4, 0.6, -1);
-    for (const shape of spawner.shapes) drawShape(p, shape);
+    for (const shape of [...spawner.shapes, ...spawner.pieces])
+      drawShape(p, shape);
     preview.draw();
+
+    for (const { crossedAt } of sliced)
+      testingMode.recordSlice(performance.now() - crossedAt);
   };
 
   p.windowResized = () => {

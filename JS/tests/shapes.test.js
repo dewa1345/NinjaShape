@@ -68,3 +68,20 @@ test("a shape curves up, falls back down and is removed off screen", () => {
     expect(spawner.shapes).toHaveLength(0);
   }
 });
+
+test("a sliced shape becomes two halves that move apart and fall away", () => {
+  const spawner = startedSpawner();
+  spawner.update(0);
+  spawner.endRound();
+  play(spawner, 1);
+  spawner.slice(spawner.shapes[0]);
+  expect(spawner.shapes).toHaveLength(0);
+  expect(spawner.pieces).toHaveLength(2);
+
+  play(spawner, 0.5);
+  const [left, right] = spawner.pieces;
+  expect(right.x - left.x).toBeGreaterThan(0.05);
+
+  play(spawner, 5);
+  expect(spawner.pieces).toHaveLength(0);
+});
