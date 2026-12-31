@@ -6,6 +6,7 @@
 import p5 from "p5";
 import { TestingMode } from "./debug/testingMode.js";
 import { drawShape, ShapeSpawner } from "./gameplay/shapes.js";
+import { HandTrail } from "./slicing/handTrail.js";
 import { SwipeDetector } from "./slicing/swipeDetector.js";
 import { CameraPreview } from "./tracking/cameraPreview.js";
 import { HandTracker } from "./tracking/handTracker.js";
@@ -14,6 +15,7 @@ const spawner = new ShapeSpawner();
 const tracker = new HandTracker();
 const preview = new CameraPreview(tracker);
 const swipeDetector = new SwipeDetector();
+const handTrail = new HandTrail();
 const testingMode = new TestingMode();
 document.body.append(preview.element, testingMode.element);
 
@@ -44,6 +46,7 @@ new p5((p) => {
     p.directionalLight(200, 200, 200, 0.4, 0.6, -1);
     for (const shape of [...spawner.shapes, ...spawner.pieces])
       drawShape(p, shape);
+    handTrail.draw(p, swipeDetector);
     preview.draw();
 
     for (const { crossedAt } of sliced)
