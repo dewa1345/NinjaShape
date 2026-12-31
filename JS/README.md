@@ -67,3 +67,11 @@ Press **T** in the game for testing mode. It shows the number of slices since it
 was turned on and their delay, measured from the moment the hand crossed the
 shape to the drawn cut. It does not include the webcam's own lag. Swipe speed
 and reach are in `src/config.js`.
+
+## SN-18 hand trail
+
+`HandTrail` in `src/slicing/handTrail.js` draws a white line where each hand's
+blade is and a mint trail over the area it has just swept through. It uses the
+same positions as `SwipeDetector`, so what the player sees is what can slice.
+The trail fades after `TRAIL_TIME` in `src/config.js` and disappears when the
+hand leaves the camera view.

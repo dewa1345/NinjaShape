@@ -20,3 +20,6 @@ export const MIN_SWIPE_SPEED = 1; // per second; slower hands do not slice
 export const HAND_REACH = 0.07; // how close the palm or fingers must pass
 export const MAX_TRACKING_GAP = 400; // ms a hand may be lost during a swipe
 export const SPLIT_SPEED = 0.1; // screen widths per second, for each half
+
+// SN-18: hand trail
+export const TRAIL_TIME = 300; // ms until the trail fades out

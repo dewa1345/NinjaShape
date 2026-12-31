@@ -14,6 +14,7 @@ const BLADE_STEPS = [0, 0.25, 0.5, 0.75, 1]; // from the palm to the fingertip
 export class SwipeDetector {
   lastTimestamp = null;
   lastSeen = []; // where and when each hand was last tracked
+  pairs = []; // how each hand moved between the last two camera results
 
   // Distances are in screen heights, so `aspect` is the screen width / height.
   // Returns each shape to slice and the time, in ms, when the hand crossed it.
@@ -30,14 +31,14 @@ export class SwipeDetector {
       timestamp,
       points: bladePoints(hand, aspect),
     }));
-    const pairs = pairNearest(previous, current);
-    const followed = new Set(pairs.map(({ from }) => from));
+    this.pairs = pairNearest(previous, current);
+    const followed = new Set(this.pairs.map(({ from }) => from));
     this.lastSeen = [
       ...current,
       ...previous.filter((hand) => !followed.has(hand)),
     ];
 
-    const swipes = pairs.flatMap(({ from, to }) => {
+    const swipes = this.pairs.flatMap(({ from, to }) => {
       const duration = to.timestamp - from.timestamp;
       return from.points
         .map((start, i) => ({ start, end: to.points[i], from, duration }))
@@ -75,19 +76,30 @@ function bladePoints(hand, aspect) {
 
 // Match hands by position. The tracker's ids depend on its left/right guess,
 // which often flips while a hand is blurred in the middle of a swipe.
+// With two hands, the match with the least total movement keeps them apart.
 function pairNearest(previous, current) {
-  const options = previous
-    .flatMap((from) => current.map((to) => ({ from, to })))
-    .sort((a, b) => palmDistance(a) - palmDistance(b));
-  const pairs = [];
-  for (const option of options)
-    if (!pairs.some(({ from, to }) => from === option.from || to === option.to))
-      pairs.push(option);
-  return pairs;
+  const [first, second] = current;
+  if (!first) return [];
+  const options =
+    second && previous.length > 1
+      ? previous.flatMap((a) =>
+          previous
+            .filter((b) => b !== a)
+            .map((b) => [
+              { from: a, to: first },
+              { from: b, to: second },
+            ]),
+        )
+      : previous.flatMap((from) => current.map((to) => [{ from, to }]));
+  options.sort((a, b) => totalMovement(a) - totalMovement(b));
+  return options[0] ?? [];
 }
 
-function palmDistance({ from, to }) {
-  return distance(from.points[0], to.points[0]);
+function totalMovement(pairs) {
+  return pairs.reduce(
+    (sum, { from, to }) => sum + distance(from.points[0], to.points[0]),
+    0,
+  );
 }
 
 function distance(a, b) {
