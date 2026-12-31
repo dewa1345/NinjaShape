@@ -20,7 +20,7 @@ self.onmessage = async ({ data }) => {
     if (data.type === "init") {
       const files = await FilesetResolver.forVisionTasks(data.runtime, true);
       landmarker = await HandLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetPath: data.model },
+        baseOptions: { modelAssetPath: data.model, delegate: "GPU" },
         runningMode: "VIDEO",
         numHands: 2,
         canvas: new OffscreenCanvas(1, 1),

@@ -11,6 +11,7 @@ import {
   SIDEWAYS_DRIFT,
   SPAWN_INTERVAL,
   SPAWN_POINTS,
+  SPLIT_SPEED,
 } from "../config.js";
 
 // Red and pentagons are reserved for the bomb (SN-14).
@@ -27,6 +28,7 @@ export const SHAPE_KINDS = [
  */
 export class ShapeSpawner {
   shapes = [];
+  pieces = []; // halves of sliced shapes, which cannot be sliced again
   running = false;
   untilNextLaunch = 0;
   lastPoint = null;
@@ -38,6 +40,7 @@ export class ShapeSpawner {
 
   startRound() {
     this.shapes = [];
+    this.pieces = [];
     this.untilNextLaunch = 0;
     this.running = true;
   }
@@ -48,15 +51,15 @@ export class ShapeSpawner {
   }
 
   update(seconds) {
-    for (const shape of this.shapes) {
+    for (const shape of [...this.shapes, ...this.pieces]) {
       shape.x += shape.vx * seconds;
       shape.y += shape.vy * seconds - (GRAVITY * seconds ** 2) / 2;
       shape.vy -= GRAVITY * seconds;
       shape.angle += shape.spin * seconds;
     }
-    this.shapes = this.shapes.filter(
-      (shape) => shape.vy > 0 || shape.y > -shape.radius,
-    );
+    const inPlay = (shape) => shape.vy > 0 || shape.y > -shape.radius;
+    this.shapes = this.shapes.filter(inPlay);
+    this.pieces = this.pieces.filter(inPlay);
 
     if (!this.running) return;
     this.untilNextLaunch -= seconds;
@@ -89,6 +92,18 @@ export class ShapeSpawner {
     });
   }
 
+  // SN-11: replace a shape with a left and a right half that drift apart.
+  slice(shape) {
+    this.shapes = this.shapes.filter((other) => other !== shape);
+    for (const side of [-1, 1])
+      this.pieces.push({
+        ...shape,
+        side,
+        vx: shape.vx + side * SPLIT_SPEED,
+        spin: 0,
+      });
+  }
+
   between({ min, max }) {
     return min + this.random() * (max - min);
   }
@@ -99,11 +114,17 @@ export class ShapeSpawner {
   }
 }
 
-/** Draws one shape on a p5 WEBGL canvas, whose origin is the center. */
+/** Draws one shape, or half of a sliced one, on a p5 WEBGL canvas, whose origin is the center. */
 export function drawShape(p, shape) {
   const radius = shape.radius * p.height;
   p.push();
   p.translate((shape.x - 0.5) * p.width, (0.5 - shape.y) * p.height);
+  // Cutting along the view direction hides the hollow inside of the model.
+  if (shape.side)
+    p.clip(() => {
+      const size = radius * 1.2;
+      p.rect(shape.side < 0 ? -size : 0, -size, size, size * 2);
+    });
   p.rotateX(shape.angle);
   p.rotateY(shape.angle * 0.7);
   p.noStroke();
