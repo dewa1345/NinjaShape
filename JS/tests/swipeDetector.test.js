@@ -119,7 +119,7 @@ test("two hands swiping the same way are not mixed up", () => {
   const detector = new SwipeDetector();
   detector.update([hand(0, 0.2, 0.4), hand(1, 0.35, 0.7)], 0, [], 16 / 9);
   detector.update([hand(0, 0.45, 0.4), hand(1, 0.6, 0.7)], FRAME, [], 16 / 9);
-  expect(detector.pairs).toHaveLength(2);
-  for (const { from, to } of detector.pairs)
+  expect(detector.steps).toHaveLength(2);
+  for (const { from, to } of detector.steps)
     expect(to.points[0].y).toBeCloseTo(from.points[0].y);
 });

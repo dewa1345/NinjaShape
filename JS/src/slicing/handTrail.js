@@ -10,15 +10,25 @@ const FRONT = 400; // depth that keeps the trail in front of the shapes
 
 /** Shows where each hand's blade is and the area it has just swept through. */
 export class HandTrail {
-  steps = [];
+  steps = []; // newest first
+
+  // Keeps only the steps that lead up to a hand that is still tracked, so a
+  // lost hand's trail disappears and a returning hand starts a fresh one.
+  update({ hands, steps }, now) {
+    const connected = new Set(hands);
+    this.steps = [...new Set([...steps, ...this.steps])].filter(
+      ({ from, to }) => {
+        if (!connected.has(to)) return false;
+        connected.add(from);
+        return now - to.timestamp < TRAIL_TIME;
+      },
+    );
+  }
 
   // Uses the swipe detector's own positions, so the trail shows what can slice.
   draw(p, swipeDetector) {
     const now = performance.now();
-    const isRecent = ({ to }) => now - to.timestamp < TRAIL_TIME;
-    this.steps = [...new Set([...this.steps, ...swipeDetector.pairs])].filter(
-      isRecent,
-    );
+    this.update(swipeDetector, now);
 
     const place = ({ x, y }) => [
       x * p.height - p.width / 2,
@@ -38,8 +48,8 @@ export class HandTrail {
     p.translate(0, 0, 1);
     p.stroke(255);
     p.strokeWeight(8);
-    for (const { to } of swipeDetector.pairs.filter(isRecent))
-      p.line(...place(to.points[0]), ...place(to.points.at(-1)));
+    for (const { points } of swipeDetector.hands)
+      p.line(...place(points[0]), ...place(points.at(-1)));
     p.pop();
   }
 }

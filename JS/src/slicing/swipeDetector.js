@@ -14,13 +14,16 @@ const BLADE_STEPS = [0, 0.25, 0.5, 0.75, 1]; // from the palm to the fingertip
 export class SwipeDetector {
   lastTimestamp = null;
   lastSeen = []; // where and when each hand was last tracked
-  pairs = []; // how each hand moved between the last two camera results
+  // For the hand trail (SN-18):
+  hands = []; // the hands in the latest camera result
+  steps = []; // how they moved since the result just before it
 
   // Distances are in screen heights, so `aspect` is the screen width / height.
   // Returns each shape to slice and the time, in ms, when the hand crossed it.
   update(hands, timestamp, shapes, aspect) {
     // The game draws more often than the camera delivers new hand positions.
     if (timestamp === this.lastTimestamp) return [];
+    const previousTimestamp = this.lastTimestamp;
     this.lastTimestamp = timestamp;
 
     // A blurry swipe can lose the hand for a moment, so allow a short gap.
@@ -31,14 +34,20 @@ export class SwipeDetector {
       timestamp,
       points: bladePoints(hand, aspect),
     }));
-    this.pairs = pairNearest(previous, current);
-    const followed = new Set(this.pairs.map(({ from }) => from));
+    const pairs = pairNearest(previous, current);
+    const followed = new Set(pairs.map(({ from }) => from));
     this.lastSeen = [
       ...current,
       ...previous.filter((hand) => !followed.has(hand)),
     ];
 
-    const swipes = this.pairs.flatMap(({ from, to }) => {
+    this.hands = current;
+    // A swipe may bridge a short tracking gap, but the trail must not.
+    this.steps = pairs.filter(
+      ({ from }) => from.timestamp === previousTimestamp,
+    );
+
+    const swipes = pairs.flatMap(({ from, to }) => {
       const duration = to.timestamp - from.timestamp;
       return from.points
         .map((start, i) => ({ start, end: to.points[i], from, duration }))
