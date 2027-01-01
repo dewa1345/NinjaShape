@@ -19,7 +19,7 @@ export class SwipeDetector {
   steps = []; // how they moved since the result just before it
 
   // Distances are in screen heights, so `aspect` is the screen width / height.
-  // Returns each shape to slice and the time, in ms, when the hand crossed it.
+  // Each hit includes the crossing time in ms and the screen angle in radians.
   update(hands, timestamp, shapes, aspect) {
     // The game draws more often than the camera delivers new hand positions.
     if (timestamp === this.lastTimestamp) return [];
@@ -49,8 +49,24 @@ export class SwipeDetector {
 
     const swipes = pairs.flatMap(({ from, to }) => {
       const duration = to.timestamp - from.timestamp;
+      // Smooth only the cut path. Keep the raw blade for hit timing and trails.
+      const previousPath = from.timestamp === previousTimestamp && from.path;
+      const path = previousPath || from.points;
+      const travel = distance(from.points[0], to.points[0]);
+      const weight = 1 - Math.exp(-duration / (travel > 0.012 ? 19 : 38));
+      to.path = to.points.map((point, i) => ({
+        x: path[i].x + weight * (point.x - path[i].x),
+        y: path[i].y + weight * (point.y - path[i].y),
+      }));
       return from.points
-        .map((start, i) => ({ start, end: to.points[i], from, duration }))
+        .map((start, i) => ({
+          start,
+          end: to.points[i],
+          pathStart: path[i],
+          pathEnd: to.path[i],
+          from,
+          duration,
+        }))
         .filter(
           ({ start, end }) =>
             distance(start, end) >= (MIN_SWIPE_SPEED * duration) / 1000,
@@ -59,16 +75,36 @@ export class SwipeDetector {
 
     return shapes.flatMap((shape) => {
       const center = { x: shape.x * aspect, y: 1 - shape.y };
-      for (const { start, end, from, duration } of swipes) {
+      let hit;
+      let nearest = shape.radius + HAND_REACH;
+      for (const swipe of swipes) {
+        const { start, end, from, duration, pathStart, pathEnd } = swipe;
         const t = closestMoment(center, start, end);
         const hand = {
           x: start.x + t * (end.x - start.x),
           y: start.y + t * (end.y - start.y),
         };
-        if (distance(center, hand) <= shape.radius + HAND_REACH)
-          return [{ shape, crossedAt: from.timestamp + t * duration }];
+        const gap = distance(center, hand);
+        if (gap > nearest) continue;
+        nearest = gap;
+        const cutAngle = Math.atan2(
+          pathEnd.y - pathStart.y,
+          pathEnd.x - pathStart.x,
+        );
+        // Signed perpendicular distance from the shape center to the swipe.
+        const cutOffset =
+          (pathStart.y - center.y) * Math.cos(cutAngle) -
+          (pathStart.x - center.x) * Math.sin(cutAngle);
+        hit = {
+          shape,
+          crossedAt: from.timestamp + t * duration,
+          cutAngle,
+          cutOffset,
+        };
+        // Prefer the palm, then a blade point that actually reaches the shape.
+        if (gap <= shape.radius) break;
       }
-      return [];
+      return hit ? [hit] : [];
     });
   }
 }

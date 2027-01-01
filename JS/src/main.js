@@ -33,13 +33,15 @@ new p5((p) => {
     // Cap the step so shapes do not jump after the tab was in the background.
     spawner.update(Math.min(p.deltaTime / 1000, 0.1));
 
+    const aspect = p.width / p.height;
     const sliced = swipeDetector.update(
       tracker.hands,
       tracker.timestamp,
       spawner.shapes,
-      p.width / p.height,
+      aspect,
     );
-    for (const { shape } of sliced) spawner.slice(shape);
+    for (const { shape, cutAngle, cutOffset } of sliced)
+      spawner.slice(shape, cutAngle, aspect, cutOffset);
 
     p.clear();
     p.ambientLight(130);

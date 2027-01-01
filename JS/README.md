@@ -58,15 +58,21 @@ the video. The window appears once the camera is on and hides if it stops.
 The hand cuts like a knife. `SwipeDetector` in `src/slicing/swipeDetector.js`
 treats the line from the palm to the middle fingertip as a blade and returns the
 shapes that a fast enough swipe passes through, in any direction. Keeping the
-fingers together works best but is not required. The game then calls
-`spawner.slice(shape)`, which swaps the shape for two halves in
-`spawner.pieces`. Shapes always split down the middle for now; cutting along the
-swipe direction is SN-12.
+fingers together works best but is not required.
 
 Press **T** in the game for testing mode. It shows the number of slices since it
 was turned on and their delay, measured from the moment the hand crossed the
 shape to the drawn cut. It does not include the webcam's own lag. Swipe speed
 and reach are in `src/config.js`.
+
+## SN-12 directional slicing
+
+The cut follows the smoothed path of the palm or the part of the blade that
+hit the shape. Off-center swipes make unequal pieces. Cuts near an edge move
+inward just enough to leave at least 12% of the projected width on either side.
+The halves keep the shape's motion and
+separate perpendicular to the cut. A horizontal swipe sends them up and down,
+a vertical swipe sends them left and right, and diagonals follow the swipe angle.
 
 ## SN-18 hand trail
 

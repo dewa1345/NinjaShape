@@ -11,8 +11,8 @@ import {
   SIDEWAYS_DRIFT,
   SPAWN_INTERVAL,
   SPAWN_POINTS,
-  SPLIT_SPEED,
 } from "../config.js";
+import { sliceShape } from "../slicing/sliceShape.js";
 
 // Red and pentagons are reserved for the bomb (SN-14).
 export const SHAPE_KINDS = [
@@ -92,16 +92,10 @@ export class ShapeSpawner {
     });
   }
 
-  // SN-11: replace a shape with a left and a right half that drift apart.
-  slice(shape) {
+  // Keep the original vertical split for callers without a swipe.
+  slice(shape, cutAngle = -Math.PI / 2, aspect = 1, cutOffset = 0) {
     this.shapes = this.shapes.filter((other) => other !== shape);
-    for (const side of [-1, 1])
-      this.pieces.push({
-        ...shape,
-        side,
-        vx: shape.vx + side * SPLIT_SPEED,
-        spin: 0,
-      });
+    this.pieces.push(...sliceShape(shape, cutAngle, aspect, cutOffset));
   }
 
   between({ min, max }) {
@@ -119,11 +113,17 @@ export function drawShape(p, shape) {
   const radius = shape.radius * p.height;
   p.push();
   p.translate((shape.x - 0.5) * p.width, (0.5 - shape.y) * p.height);
-  // Cutting along the view direction hides the hollow inside of the model.
+  // Rotate only the clipping mask so the model keeps its pose at impact.
   if (shape.side)
     p.clip(() => {
       const size = radius * 1.2;
-      p.rect(shape.side < 0 ? -size : 0, -size, size, size * 2);
+      p.push();
+      p.rotateZ(shape.cutAngle);
+      const edge = shape.cutOffset * p.height;
+      const top = shape.side < 0 ? -size : edge;
+      const bottom = shape.side < 0 ? edge : size;
+      p.rect(-size, top, size * 2, bottom - top);
+      p.pop();
     });
   p.rotateX(shape.angle);
   p.rotateY(shape.angle * 0.7);
